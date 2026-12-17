@@ -1,139 +1,99 @@
-import { useReducer, useState } from "react";
-import "./App.css";
-
-const initialEmployees = [
-  { id: 1, name: "John Doe", position: "Software Engineer" },
-  { id: 2, name: "Jane Smith", position: "Product Manager" },
-  { id: 3, name: "Alice Johnson", position: "UX Designer" },
-  { id: 4, name: "Bob Brown", position: "Data Scientist" },
-  { id: 5, name: "Charlie Davis", position: "DevOps Engineer" },
-  { id: 6, name: "Eve Wilson", position: "QA Engineer" },
-  { id: 7, name: "Frank Miller", position: "Business Analyst" },
+import { useState } from "react";
+const messages = [
+  "Learn React ",
+  "Apply for the jobs",
+  "Invest your new income",
 ];
-
-function employeeReducer(state, action) {
-  switch (action.type) {
-    case "ADD_EMPLOYEE":
-      return [
-        ...state,
-        {
-          id: state.length + 1,
-          name: action.payload.name,
-          position: action.payload.position,
-        },
-      ];
-    case "UPDATE_EMPLOYEE":
-      return state.map((employee) =>
-        employee.id === action.payload.id
-          ? { ...employee, ...action.payload }
-          : employee
-      );
-    case "DELETE_EMPLOYEE":
-      return state.filter((employee) => employee.id !== action.payload.id);
-    default:
-      return state;
-  }
-}
-
-function App() {
-  const [employees, dispatch] = useReducer(employeeReducer, initialEmployees);
-  const [name, setName] = useState("");
-  const [position, setPosition] = useState("");
-  const [updateId, setUpdateId] = useState(null);
-
-  function handleSubmit(e) {
-    e.preventDefault();
-    if (!name.trim() || !position.trim()) {
-      alert("Please fill in both name and position.");
-      return;
-    }
-
-    if (updateId != null) {
-      dispatch({
-        type: "UPDATE_EMPLOYEE",
-        payload: { id: updateId, name, position },
-      });
-      setUpdateId(null);
-    } else {
-      dispatch({
-        type: "ADD_EMPLOYEE",
-        payload: { name, position },
-      });
-    }
-    setName("");
-    setPosition("");
-  }
-  function startEdit(employee) {
-    setUpdateId(employee.id);
-    setName(employee.name);
-    setPosition(employee.position);
-  }
-  function cancelEdit() {
-    setUpdateId(null);
-    setName("");
-    setPosition("");
-  }
-
+const orders = [
+  { order: "You have ordered Pizza and a couple of Eggs with cola Drink!" },
+  { order: "You have order a couple of rice and dozens of soup!" },
+];
+export default function App() {
   return (
-    <div className="container">
-      <h1>Employee Management</h1>
-      <form className="form-box" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Position"
-          value={position}
-          onChange={(e) => setPosition(e.target.value)}
-        />
-        <button type="submit" className="btn btn-primary">
-          {updateId !== null ? "Update" : "Add"} Employee
-        </button>
-        {updateId && (
-          <button type="button" className="btn btn-cancel" onClick={cancelEdit}>
-            Cancel
-          </button>
-        )}
-      </form>
-      {employees.length < 0 ? (
-        <p>No employees found. Add one above!</p>
-      ) : (
-        <ul className="user-list">
-          {employees.map((employee) => (
-            <li key={employee.id} className="user-card">
-              <div className="user-info">
-                <strong>{employee.name}</strong>
-                <strong>{employee.position}</strong>
-              </div>
-              <div>
-                <button
-                  className="btn btn-edit"
-                  onClick={() => startEdit(employee)}
-                >
-                  Edit
-                </button>
-                <button
-                  className="btn btn-delete"
-                  onClick={() =>
-                    dispatch({
-                      type: "DELETE_EMPLOYEE",
-                      payload: { id: employee.id },
-                    })
-                  }
-                >
-                  Delete
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="App">
+      <h1>React Steps</h1>
+      <Steps />
     </div>
   );
 }
 
-export default App;
+export function Steps() {
+  const [orderNumber, setOrderNumber] = useState(0);
+  const [isOpen, setIsOpen] = useState(true);
+  const [step, setStep] = useState(1);
+  function nextOrder() {
+    if (orderNumber < orders.length - 1) setOrderNumber(orderNumber + 1);
+    else setOrderNumber(0);
+  }
+  function nextStep() {
+    if (step < 3) {
+      setStep((s) => s + 1);
+    }
+  }
+  function prevStep() {
+    if (step > 1) {
+      setStep((s) => s - 1);
+    }
+  }
+  return (
+    <div>
+      <div className="top-header">
+        <button
+          style={{
+            backgroundColor: "darkred",
+            color: "white",
+            padding: "10px",
+            borderRadius: "5px",
+          }}
+          onClick={nextOrder}
+        >
+          Order Something!
+        </button>
+        <p
+          style={{
+            align: "center",
+            fontSize: "18px",
+            color: "darkblue",
+            fontWeight: "bold",
+          }}
+        >
+          {orders[orderNumber].order}
+        </p>
+      </div>
+      <div>
+        <button
+          className="close"
+          onClick={() => setIsOpen((isOpen) => !isOpen)}
+        >
+          &times;
+        </button>
+        {isOpen && (
+          <div className="steps">
+            <div className="numbers">
+              <div className={step >= 1 ? "active" : ""}>1</div>
+              <div className={step >= 2 ? "active" : ""}>2</div>
+              <div className={step >= 3 ? "active" : ""}>3</div>
+            </div>
+            <p className="message">
+              Step {step} : {messages[step - 1]}
+            </p>
+            <div className="buttons">
+              <button
+                style={{ backgroundColor: "#7950f2", color: "#fff" }}
+                onClick={prevStep}
+              >
+                Previous
+              </button>
+              <button
+                style={{ backgroundColor: "#7950f2", color: "#fff" }}
+                onClick={nextStep}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
